@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIU Course Registration System</title>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --surface-soft: #f8faf9;
+      --text: #152232;
+      --muted: #5c6d80;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #ccfbf1;
+      --accent: #1d3557;
+      --danger: #be123c;
+      --danger-soft: #ffe4e6;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(15, 118, 110, 0.09), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(29, 53, 87, 0.07), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+      padding: 3px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .student-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid rgba(15, 118, 110, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      border-color: var(--border);
+      background: var(--surface);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(15, 23, 42, 0.04);
+      color: var(--text);
+    }
+
+    .btn-warning-soft {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: rgba(180, 83, 9, 0.18);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(190, 18, 60, 0.16);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 22px 64px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 34px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 26px;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .hero-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.22;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 0.96rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-panel {
+      background: linear-gradient(155deg, #0f766e 0%, #1d3557 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-panel-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      opacity: 0.85;
+      font-weight: 700;
+    }
+
+    .rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 0.88rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .auth-box {
+      max-width: 440px;
+      margin: 0 auto 28px;
+    }
+
+    .auth-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .auth-switch-btn {
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .auth-switch-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .auth-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .auth-footer button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .auth-footer button:hover {
+      text-decoration: underline;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .stat-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 9px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #14b8a6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(15, 118, 110, 0.22);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      max-width: 340px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: var(--surface-soft);
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(248, 250, 249, 0.85);
+    }
+
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .pill-enrolled {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pill-completed {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .pill-waitlist {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .pill-available {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .profile-box {
+      padding: 13px 15px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .profile-box span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .profile-box strong {
+      font-size: 0.94rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .roster-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .roster-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(5px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+    }
+
+    .about-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #1d3557 100%);
+      color: #fff;
+      padding: 22px 24px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .about-banner-kicker {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      opacity: 0.82;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .about-banner-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .about-close-btn {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .about-close-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .about-body {
+      padding: 22px 24px 24px;
+    }
+
+    .about-members {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .about-member {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .about-member:hover {
+      border-color: rgba(15, 118, 110, 0.35);
+      transform: translateX(2px);
+    }
+
+    .about-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .about-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 390px;
+    }
+
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 12px 15px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.86rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.success { border-left: 4px solid #22c55e; }
+    .toast.error   { border-left: 4px solid #fb7185; }
+    .toast.info    { border-left: 4px solid #38bdf8; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="goHome()">
+        <img
+          src="Daffodil_International_University_Monogram.svg.webp"
+          alt="Daffodil International University Logo"
+          class="brand-logo"
+        />
+        <div>
+          <div class="brand-title">Daffodil International University</div>
+          <div class="brand-sub">Course Registration System</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="nav-actions" id="navActions"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openAboutModal()">About</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <div class="modal-backdrop" id="aboutModal" onclick="if (event.target === this) closeAboutModal()">
+    <div class="modal-card">
+      <div class="about-banner">
+        <div class="about-banner-kicker">Project Team</div>
+        <div class="about-banner-title">The Innovators</div>
+        <button type="button" class="about-close-btn" onclick="closeAboutModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="about-body">
+        <ul class="about-members">
+          <li class="about-member">
+            <span class="about-name">Muktadir Rahman Ruhin</span>
+          </li>
+          <li class="about-member">
+            <span class="about-name">Esrat jahan Orthy</span>
+          </li>
+          <li class="about-member">
+            <span class="about-name">Muntasir Bin Haider</span>
+          </li>
+          <li class="about-member">
+            <span class="about-name">Ferdous Hasan</span>
+          </li>
+        </ul>
+
+        <div class="about-footer">
+          <span>Daffodil International University</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeAboutModal()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    const MAX_STUDENTS = 100;
+    const MAX_ENROLL = 10;
+    const MAX_CREDIT = 18.0;
+    const MAX_WAITLIST = 200;
+    const DIU_LOGO = "Daffodil_International_University_Monogram.svg.webp";
+
+    const KEYS = {
+      STUDENTS: "diu_crs_students_v1",
+      ENROLLMENTS: "diu_crs_enrollments_v1",
+      COMPLETED: "diu_crs_completed_v1",
+      WAITLIST: "diu_crs_waitlist_v1"
+    };
+
+    const INITIAL_COURSES = [
+      { course_id: 1, code: "CSE112", name: "Computer Fundamentals", capacity: 30, prereq_id: "NONE", credit: 3.0 },
+      { course_id: 2, code: "CSE113", name: "Programming and Problem Solving", capacity: 30, prereq_id: "CSE112", credit: 3.0 },
+      { course_id: 3, code: "CSE114", name: "Programming and Problem Solving Lab", capacity: 25, prereq_id: "CSE112", credit: 1.5 },
+      { course_id: 4, code: "CSE121", name: "Object Oriented Programming", capacity: 30, prereq_id: "CSE113", credit: 3.0 },
+      { course_id: 5, code: "CSE122", name: "Object Oriented Programming Lab", capacity: 25, prereq_id: "CSE114", credit: 1.5 },
+      { course_id: 6, code: "MAT101", name: "Mathematics-I: Calculus & Geometry", capacity: 35, prereq_id: "NONE", credit: 3.0 },
+      { course_id: 7, code: "ENG101", name: "Basic Functional English", capacity: 35, prereq_id: "NONE", credit: 3.0 },
+      { course_id: 8, code: "PHY101", name: "Physics-I", capacity: 30, prereq_id: "NONE", credit: 3.0 },
+      { course_id: 9, code: "CSE211", name: "Data Structures", capacity: 30, prereq_id: "CSE121", credit: 3.0 },
+      { course_id: 10, code: "CSE212", name: "Data Structures Lab", capacity: 25, prereq_id: "CSE122", credit: 1.5 },
+      { course_id: 11, code: "MAT102", name: "Mathematics-II: Linear Algebra", capacity: 35, prereq_id: "MAT101", credit: 3.0 },
+      { course_id: 12, code: "STA101", name: "Statistics and Probability", capacity: 35, prereq_id: "MAT101", credit: 3.0 }
+    ];
+
+    let state = {
+      view: "home",
+      authMode: "login",
+      tab: "registration",
+      currentStudentId: null,
+      search: "",
+      rosterCourseId: 1,
+      students: [],
+      enrollments: [],
+      completed: [],
+      waitlist: []
+    };
+
+    function openAboutModal() {
+      document.getElementById("aboutModal").classList.add("open");
+    }
+
+    function closeAboutModal() {
+      document.getElementById("aboutModal").classList.remove("open");
+    }
+
+    function loadState() {
+      try {
+        state.students = JSON.parse(localStorage.getItem(KEYS.STUDENTS) || "[]");
+        state.enrollments = JSON.parse(localStorage.getItem(KEYS.ENROLLMENTS) || "[]");
+        state.completed = JSON.parse(localStorage.getItem(KEYS.COMPLETED) || "[]");
+        state.waitlist = JSON.parse(localStorage.getItem(KEYS.WAITLIST) || "[]");
+      } catch {
+        state.students = [];
+        state.enrollments = [];
+        state.completed = [];
+        state.waitlist = [];
+      }
+    }
+
+    function saveAll() {
+      localStorage.setItem(KEYS.STUDENTS, JSON.stringify(state.students));
+      localStorage.setItem(KEYS.ENROLLMENTS, JSON.stringify(state.enrollments));
+      localStorage.setItem(KEYS.COMPLETED, JSON.stringify(state.completed));
+      localStorage.setItem(KEYS.WAITLIST, JSON.stringify(state.waitlist));
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function notify(msg, type = "info") {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      const sym = type === "success" ? "✓" : type === "error" ? "!" : "i";
+      el.innerHTML = `<strong>${sym}</strong><span>${esc(msg)}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(6px)";
+        el.style.transition = "all 0.2s ease";
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function findStudent(id) {
+      return state.students.find((s) => s.id === id) || null;
+    }
+
+    function findCourseById(id) {
+      return INITIAL_COURSES.find((c) => c.course_id === Number(id)) || null;
+    }
+
+    function findCourseByCode(code) {
+      const norm = String(code || "").trim().toUpperCase();
+      return INITIAL_COURSES.find((c) => c.code.toUpperCase() === norm) || null;
+    }
+
+    function getEnrolledCountForCourse(courseId) {
+      return state.enrollments.filter((e) => e.courseId === Number(courseId)).length;
+    }
+
+    function isEnrolled(studentId, courseId) {
+      return state.enrollments.some(
+        (e) => e.studentId === studentId && e.courseId === Number(courseId)
+      );
+    }
+
+    function isCompleted(studentId, courseId) {
+      return state.completed.some(
+        (c) => c.studentId === studentId && c.courseId === Number(courseId)
+      );
+    }
+
+    function hasPrerequisite(studentId, prereqCode) {
+      const norm = String(prereqCode || "NONE").trim().toUpperCase();
+      if (!norm || norm === "NONE") return true;
+      const prereqCourse = findCourseByCode(norm);
+      if (!prereqCourse) return false;
+      return isCompleted(studentId, prereqCourse.course_id);
+    }
+
+    function getStudentEnrollments(studentId) {
+      return state.enrollments.filter((e) => e.studentId === studentId);
+    }
+
+    function calculateCredits(studentId) {
+      return getStudentEnrollments(studentId).reduce((sum, e) => {
+        const c = findCourseById(e.courseId);
+        return sum + (c ? c.credit : 0);
+      }, 0);
+    }
+
+    function getWaitlistPosition(studentId, courseId) {
+      let pos = 0;
+      for (const item of state.waitlist) {
+        if (item.courseId === Number(courseId)) {
+          pos++;
+          if (item.studentId === studentId) return pos;
+        }
+      }
+      return -1;
+    }
+
+    function addToWaitlist(studentId, courseId) {
+      const course = findCourseById(courseId);
+      if (!course) {
+        notify("Course not found.", "error");
+        return false;
+      }
+      if (isEnrolled(studentId, courseId)) {
+        notify(`Already enrolled in ${course.code}.`, "error");
+        return false;
+      }
+      if (isCompleted(studentId, courseId)) {
+        notify(`Already completed ${course.code}.`, "error");
+        return false;
+      }
+      if (!hasPrerequisite(studentId, course.prereq_id)) {
+        notify(`Cannot waitlist: prerequisite required (${course.prereq_id}).`, "error");
+        return false;
+      }
+      if (state.waitlist.length >= MAX_WAITLIST) {
+        notify("Waitlist is full.", "error");
+        return false;
+      }
+      if (getWaitlistPosition(studentId, courseId) !== -1) {
+        notify(`Already in waitlist for ${course.code}.`, "error");
+        return false;
+      }
+
+      state.waitlist.push({ studentId, courseId: Number(courseId) });
+      saveAll();
+      const pos = getWaitlistPosition(studentId, courseId);
+      notify(`Added to waitlist for ${course.code} (#${pos}).`, "success");
+      return true;
+    }
+
+    function leaveWaitlist(studentId, courseId) {
+      const course = findCourseById(courseId);
+      const idx = state.waitlist.findIndex(
+        (w) => w.studentId === studentId && w.courseId === Number(courseId)
+      );
+      if (idx === -1) {
+        notify("Not in waitlist.", "error");
+        return;
+      }
+      state.waitlist.splice(idx, 1);
+      saveAll();
+      notify(`Removed from waitlist for ${course ? course.code : "course"}.`, "info");
+      render();
+    }
+
+    function promoteNext(courseId) {
+      const course = findCourseById(courseId);
+      if (!course) return;
+
+      for (let i = 0; i < state.waitlist.length; i++) {
+        const item = state.waitlist[i];
+        if (item.courseId !== Number(courseId)) continue;
+
+        const sid = item.studentId;
+        const seatsUsed = getEnrolledCountForCourse(courseId);
+        const credits = calculateCredits(sid);
+        const count = getStudentEnrollments(sid).length;
+
+        if (
+          seatsUsed < course.capacity &&
+          !isEnrolled(sid, courseId) &&
+          !isCompleted(sid, courseId) &&
+          count < MAX_ENROLL &&
+          credits + course.credit <= MAX_CREDIT + 1e-6 &&
+          hasPrerequisite(sid, course.prereq_id)
+        ) {
+          state.waitlist.splice(i, 1);
+          state.enrollments.push({ studentId: sid, courseId: Number(courseId) });
+          saveAll();
+          notify(`Waitlisted student ${sid} promoted into ${course.code}.`, "success");
+          return;
+        }
+      }
+    }
+
+    function enrollCourse(courseId) {
+      const sid = state.currentStudentId;
+      const course = findCourseById(courseId);
+      if (!sid || !course) return;
+
+      if (isEnrolled(sid, courseId)) {
+        notify(`Already registered in ${course.code}.`, "error");
+        return;
+      }
+      if (isCompleted(sid, courseId)) {
+        notify(`Already completed ${course.code}.`, "error");
+        return;
+      }
+      if (!hasPrerequisite(sid, course.prereq_id)) {
+        notify(`Enrollment rejected: prerequisite required (${course.prereq_id}).`, "error");
+        return;
+      }
+      if (getStudentEnrollments(sid).length >= MAX_ENROLL) {
+        notify(`Enrollment rejected: maximum course limit (${MAX_ENROLL}) reached.`, "error");
+        return;
+      }
+      if (calculateCredits(sid) + course.credit > MAX_CREDIT + 1e-6) {
+        notify(`Enrollment rejected: credit limit (${MAX_CREDIT.toFixed(1)}) exceeded.`, "error");
+        return;
+      }
+
+      const seatsUsed = getEnrolledCountForCourse(courseId);
+      if (seatsUsed >= course.capacity) {
+        notify(`${course.code} is full (${seatsUsed}/${course.capacity}). Joining waitlist...`, "info");
+        addToWaitlist(sid, courseId);
+        render();
+        return;
+      }
+
+      state.enrollments.push({ studentId: sid, courseId: Number(courseId) });
+      const wIdx = state.waitlist.findIndex(
+        (w) => w.studentId === sid && w.courseId === Number(courseId)
+      );
+      if (wIdx !== -1) state.waitlist.splice(wIdx, 1);
+
+      saveAll();
+      notify(`Registered ${course.code} (${course.credit.toFixed(1)} credits).`, "success");
+      render();
+    }
+
+    function dropCourse(courseId) {
+      const sid = state.currentStudentId;
+      const idx = state.enrollments.findIndex(
+        (e) => e.studentId === sid && e.courseId === Number(courseId)
+      );
+      if (idx === -1) return;
+
+      const course = findCourseById(courseId);
+      state.enrollments.splice(idx, 1);
+      saveAll();
+      notify(`Dropped ${course ? course.code : "course"}.`, "info");
+      promoteNext(courseId);
+      render();
+    }
+
+    function markCompleted(courseId) {
+      const sid = state.currentStudentId;
+      const course = findCourseById(courseId);
+      if (!sid || !course) return;
+
+      if (isCompleted(sid, courseId)) {
+        notify(`Already marked ${course.code} as completed.`, "info");
+        return;
+      }
+
+      const eIdx = state.enrollments.findIndex(
+        (e) => e.studentId === sid && e.courseId === Number(courseId)
+      );
+      if (eIdx !== -1) {
+        state.enrollments.splice(eIdx, 1);
+        promoteNext(courseId);
+      }
+
+      state.completed.push({ studentId: sid, courseId: Number(courseId) });
+      saveAll();
+      notify(`Marked ${course.code} as completed.`, "success");
+      render();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      if (state.students.length >= MAX_STUDENTS) {
+        notify("Student limit reached.", "error");
+        return;
+      }
+
+      const id = document.getElementById("regId").value.trim();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPass").value;
+      const confirm = document.getElementById("regConfirm").value;
+
+      if (!id || !name || !email || !password || !confirm) {
+        notify("All fields are required.", "error");
+        return;
+      }
+      if (findStudent(id)) {
+        notify("Invalid or duplicate Student ID.", "error");
+        return;
+      }
+      if (password !== confirm) {
+        notify("Passwords do not match.", "error");
+        return;
+      }
+
+      state.students.push({ id, name, email, password });
+      saveAll();
+      notify("Registration successful! You can now log in.", "success");
+      state.authMode = "login";
+      render();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById("loginId").value.trim();
+      const pass = document.getElementById("loginPass").value;
+
+      const student = findStudent(id);
+      if (!id || !student) {
+        notify("ID not found. Please register first.", "error");
+        return;
+      }
+      if (student.password !== pass) {
+        notify("Incorrect password.", "error");
+        return;
+      }
+
+      state.currentStudentId = student.id;
+      state.view = "dashboard";
+      state.tab = "registration";
+      notify(`Welcome, ${student.name}!`, "success");
+      render();
+    }
+
+    function goHome() {
+      state.view = "home";
+      render();
+    }
+
+    function openAuth(mode) {
+      state.view = "auth";
+      state.authMode = mode;
+      render();
+    }
+
+    function openCatalogue() {
+      state.view = "catalogue";
+      render();
+    }
+
+    function logout() {
+      state.currentStudentId = null;
+      state.view = "home";
+      notify("Logged out.", "info");
+      render();
+    }
+
+    function renderNavbar() {
+      const nav = document.getElementById("navActions");
+      const student = state.currentStudentId ? findStudent(state.currentStudentId) : null;
+
+      if (student) {
+        nav.innerHTML = `
+          <span class="student-badge">${esc(student.id)} • ${esc(student.name)}</span>
+          <button class="btn btn-outline btn-sm" onclick="state.view='dashboard'; render();">Dashboard</button>
+          <button class="btn btn-danger-soft btn-sm" onclick="logout()">Logout</button>
+        `;
+      } else {
+        nav.innerHTML = `
+          <button class="btn btn-ghost btn-sm" onclick="openCatalogue()">Course Catalogue</button>
+          <button class="btn btn-outline btn-sm" onclick="openAuth('register')">Register</button>
+          <button class="btn btn-primary btn-sm" onclick="openAuth('login')">Student Login</button>
+        `;
+      }
+    }
+
+    function renderCourseTable(interactive = false) {
+      const q = state.search.trim().toLowerCase();
+      const list = INITIAL_COURSES.filter(
+        (c) =>
+          !q ||
+          c.code.toLowerCase().includes(q) ||
+          c.name.toLowerCase().includes(q) ||
+          c.prereq_id.toLowerCase().includes(q) ||
+          String(c.course_id).includes(q)
+      );
+
+      if (!list.length) {
+        return `<div class="empty">No matching courses found.</div>`;
+      }
+
+      const sid = state.currentStudentId;
+      const rows = list
+        .map((c) => {
+          const seatsUsed = getEnrolledCountForCourse(c.course_id);
+          const isFull = seatsUsed >= c.capacity;
+          const enrolled = sid ? isEnrolled(sid, c.course_id) : false;
+          const completed = sid ? isCompleted(sid, c.course_id) : false;
+          const wPos = sid ? getWaitlistPosition(sid, c.course_id) : -1;
+          const prereqOk = sid ? hasPrerequisite(sid, c.prereq_id) : true;
+
+          let statusHtml = "";
+          if (sid) {
+            if (completed) {
+              statusHtml = `<td><span class="pill pill-completed">Completed</span></td>`;
+            } else if (enrolled) {
+              statusHtml = `<td><span class="pill pill-enrolled">Enrolled</span></td>`;
+            } else if (wPos !== -1) {
+              statusHtml = `<td><span class="pill pill-waitlist">Waitlist #${wPos}</span></td>`;
+            } else {
+              statusHtml = `<td><span class="pill pill-available">Available</span></td>`;
+            }
+          }
+
+          let actionHtml = "";
+          if (interactive) {
+            if (completed) {
+              actionHtml = `<span style="color:var(--muted);font-size:0.8rem;">Completed</span>`;
+            } else if (enrolled) {
+              actionHtml = `<button class="btn btn-danger-soft btn-sm" onclick="dropCourse(${c.course_id})">Drop</button>`;
+            } else if (wPos !== -1) {
+              actionHtml = `<button class="btn btn-outline btn-sm" onclick="leaveWaitlist('${esc(sid)}', ${c.course_id})">Leave Waitlist</button>`;
+            } else if (!prereqOk) {
+              actionHtml = `<span style="color:var(--danger);font-size:0.78rem;font-weight:600;">Needs ${esc(c.prereq_id)}</span>`;
+            } else if (isFull) {
+              actionHtml = `<button class="btn btn-warning-soft btn-sm" onclick="addToWaitlist('${esc(sid)}', ${c.course_id}); render();">Join Waitlist</button>`;
+            } else {
+              actionHtml = `<button class="btn btn-primary btn-sm" onclick="enrollCourse(${c.course_id})">Enroll</button>`;
+            }
+          }
+
+          return `
+            <tr>
+              <td><strong>#${c.course_id}</strong></td>
+              <td><span class="code-tag">${esc(c.code)}</span></td>
+              <td><strong>${esc(c.name)}</strong></td>
+              <td>${c.credit.toFixed(1)}</td>
+              <td>${seatsUsed}/${c.capacity}</td>
+              <td><span class="code-tag">${esc(c.prereq_id)}</span></td>
+              ${statusHtml}
+              ${interactive ? `<td>${actionHtml}</td>` : ""}
+            </tr>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Code</th>
+                <th>Course Title</th>
+                <th>Credit</th>
+                <th>Seats</th>
+                <th>Prereq</th>
+                ${sid ? "<th>Status</th>" : ""}
+                ${interactive ? "<th>Action</th>" : ""}
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderSearchBar() {
+      return `
+        <div class="toolbar">
+          <div class="search-input">
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search by code, title, prereq, or ID..."
+              value="${esc(state.search)}"
+              oninput="state.search = this.value; render();"
+            />
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted);">
+            Showing ${INITIAL_COURSES.length} courses (Max ${MAX_CREDIT.toFixed(1)} credits, Max ${MAX_ENROLL} courses)
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      return `
+        <section class="hero">
+          <div>
+            <div class="hero-top">
+              <img src="${DIU_LOGO}" alt="DIU Logo" class="hero-logo" />
+              <span class="badge">DAFFODIL INTERNATIONAL UNIVERSITY</span>
+            </div>
+            <h1>Course Registration System</h1>
+            <p>
+              Enroll in courses with prerequisite and seat validation, manage waitlists with automatic seat promotion,
+              track completed courses, and view course rosters.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="openAuth('login')">Student Login</button>
+              <button class="btn btn-outline" onclick="openAuth('register')">Student Registration</button>
+              <button class="btn btn-ghost" onclick="openCatalogue()">View Course Catalogue</button>
+            </div>
+          </div>
+
+          <div class="hero-panel">
+            <div class="hero-panel-title">System Limits & Summary</div>
+            <div class="rule-row"><span>Max Credit Limit</span><strong>${MAX_CREDIT.toFixed(1)} Credits</strong></div>
+            <div class="rule-row"><span>Max Enrolled Courses</span><strong>${MAX_ENROLL} Courses</strong></div>
+            <div class="rule-row"><span>Catalogue Courses</span><strong>${INITIAL_COURSES.length} Courses</strong></div>
+            <div class="rule-row"><span>Registered Students</span><strong>${state.students.length} / ${MAX_STUDENTS}</strong></div>
+          </div>
+        </section>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Course Catalogue</div>
+              <div class="card-sub">Seat availability, credit hours, and prerequisite codes</div>
+            </div>
+          </div>
+          ${renderSearchBar()}
+          ${renderCourseTable(false)}
+        </div>
+      `;
+    }
+
+    function renderCatalogue() {
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Course Catalogue</div>
+              <div class="card-sub">All available courses with capacity and prerequisites</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="goHome()">Back to Main Menu</button>
+          </div>
+          ${renderSearchBar()}
+          ${renderCourseTable(false)}
+        </div>
+      `;
+    }
+
+    function renderAuth() {
+      const isLogin = state.authMode === "login";
+      return `
+        <div style="margin-bottom:14px;">
+          <button class="btn btn-ghost btn-sm" onclick="goHome()">← Back to Main Menu</button>
+        </div>
+
+        <div class="auth-box">
+          <div class="card">
+            <div class="auth-switcher">
+              <button
+                type="button"
+                class="auth-switch-btn ${isLogin ? "active" : ""}"
+                onclick="state.authMode='login'; render();"
+              >Student Login</button>
+              <button
+                type="button"
+                class="auth-switch-btn ${!isLogin ? "active" : ""}"
+                onclick="state.authMode='register'; render();"
+              >Student Registration</button>
+            </div>
+
+            ${
+              isLogin
+                ? `
+                  <div class="card-header" style="margin-bottom:16px;">
+                    <div>
+                      <div class="card-title">Student Login</div>
+                      <div class="card-sub">Sign in to manage courses and waitlists</div>
+                    </div>
+                  </div>
+                  <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                      <label for="loginId">Student ID</label>
+                      <input id="loginId" type="text" class="form-control" maxlength="19" placeholder="Enter Student ID" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="loginPass">Password</label>
+                      <input id="loginPass" type="password" class="form-control" maxlength="29" placeholder="Enter Password" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+                  </form>
+                  <div class="auth-footer">
+                    New student? <button type="button" onclick="state.authMode='register'; render();">Register here</button>
+                  </div>
+                `
+                : `
+                  <div class="card-header" style="margin-bottom:16px;">
+                    <div>
+                      <div class="card-title">New Registration</div>
+                      <div class="card-sub">Create student account (${state.students.length}/${MAX_STUDENTS})</div>
+                    </div>
+                  </div>
+                  <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                      <label for="regId">Student ID</label>
+                      <input id="regId" type="text" class="form-control" maxlength="19" placeholder="Unique Student ID" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="regName">Full Name</label>
+                      <input id="regName" type="text" class="form-control" maxlength="59" placeholder="Full Name" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="regEmail">Email</label>
+                      <input id="regEmail" type="email" class="form-control" maxlength="79" placeholder="student@diu.edu.bd" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="regPass">Password</label>
+                      <input id="regPass" type="password" class="form-control" maxlength="29" placeholder="Password" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="regConfirm">Confirm Password</label>
+                      <input id="regConfirm" type="password" class="form-control" maxlength="29" placeholder="Confirm Password" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Register</button>
+                  </form>
+                  <div class="auth-footer">
+                    Already registered? <button type="button" onclick="state.authMode='login'; render();">Login here</button>
+                  </div>
+                `
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const student = findStudent(state.currentStudentId);
+      if (!student) {
+        state.currentStudentId = null;
+        return renderHome();
+      }
+
+      const sid = student.id;
+      const enrolledList = getStudentEnrollments(sid);
+      const credits = calculateCredits(sid);
+      const creditPct = Math.min(100, (credits / MAX_CREDIT) * 100);
+      const myWaitlist = state.waitlist.filter((w) => w.studentId === sid);
+      const myCompleted = state.completed.filter((c) => c.studentId === sid);
+
+      let tabBody = "";
+
+      if (state.tab === "registration") {
+        const regRows = enrolledList
+          .map((e) => {
+            const c = findCourseById(e.courseId);
+            if (!c) return "";
+            return `
+              <tr>
+                <td><span class="code-tag">${esc(c.code)}</span></td>
+                <td><strong>${esc(c.name)}</strong></td>
+                <td>${c.credit.toFixed(1)}</td>
+                <td>
+                  <button class="btn btn-outline btn-sm" onclick="markCompleted(${c.course_id})">Mark Completed</button>
+                  <button class="btn btn-danger-soft btn-sm" onclick="dropCourse(${c.course_id})">Drop</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        tabBody = `
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Enroll in Courses</div>
+                <div class="card-sub">Credits: ${credits.toFixed(1)} / ${MAX_CREDIT.toFixed(1)} • Courses: ${enrolledList.length} / ${MAX_ENROLL}</div>
+              </div>
+            </div>
+            ${renderSearchBar()}
+            ${renderCourseTable(true)}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Registered Courses (${enrolledList.length})</div>
+                <div class="card-sub">Total Credits: ${credits.toFixed(1)} / ${MAX_CREDIT.toFixed(1)}</div>
+              </div>
+            </div>
+            ${
+              enrolledList.length
+                ? `<div class="table-wrap"><table><thead><tr><th>Code</th><th>Course Title</th><th>Credit</th><th>Actions</th></tr></thead><tbody>${regRows}</tbody></table></div>`
+                : `<div class="empty">No courses registered yet.</div>`
+            }
+          </div>
+        `;
+      } else if (state.tab === "completed") {
+        const compRows = myCompleted
+          .map((item) => {
+            const c = findCourseById(item.courseId);
+            if (!c) return "";
+            return `
+              <tr>
+                <td><strong>#${c.course_id}</strong></td>
+                <td><span class="code-tag">${esc(c.code)}</span></td>
+                <td><strong>${esc(c.name)}</strong></td>
+                <td>${c.credit.toFixed(1)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        const markOptions = INITIAL_COURSES.filter((c) => !isCompleted(sid, c.course_id))
+          .map((c) => `<option value="${c.course_id}">#${c.course_id} — ${esc(c.code)} (${esc(c.name)})</option>`)
+          .join("");
+
+        tabBody = `
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Mark Course Completed</div>
+                  <div class="card-sub">Completed courses unlock prerequisite-based enrollment</div>
+                </div>
+              </div>
+              ${
+                markOptions
+                  ? `
+                    <form onsubmit="event.preventDefault(); markCompleted(document.getElementById('compSelect').value);">
+                      <div class="form-group">
+                        <label for="compSelect">Select Course</label>
+                        <select id="compSelect" class="form-control">${markOptions}</select>
+                      </div>
+                      <button type="submit" class="btn btn-primary">Mark as Completed</button>
+                    </form>
+                  `
+                  : `<div class="empty">All catalogue courses are marked completed.</div>`
+              }
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Completed Courses (${myCompleted.length})</div>
+                  <div class="card-sub">Satisfied prerequisites for future courses</div>
+                </div>
+              </div>
+              ${
+                myCompleted.length
+                  ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Code</th><th>Course Title</th><th>Credit</th></tr></thead><tbody>${compRows}</tbody></table></div>`
+                  : `<div class="empty">No completed courses recorded yet.</div>`
+              }
+            </div>
+          </div>
+        `;
+      } else if (state.tab === "waitlist") {
+        const wRows = myWaitlist
+          .map((w) => {
+            const c = findCourseById(w.courseId);
+            if (!c) return "";
+            const pos = getWaitlistPosition(sid, c.course_id);
+            return `
+              <tr>
+                <td><strong>#${c.course_id}</strong></td>
+                <td><span class="code-tag">${esc(c.code)}</span></td>
+                <td><strong>${esc(c.name)}</strong></td>
+                <td><span class="pill pill-waitlist">#${pos}</span></td>
+                <td><button class="btn btn-danger-soft btn-sm" onclick="leaveWaitlist('${esc(sid)}', ${c.course_id})">Leave Waitlist</button></td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        const fullOrJoinable = INITIAL_COURSES.filter(
+          (c) => !isEnrolled(sid, c.course_id) && !isCompleted(sid, c.course_id) && getWaitlistPosition(sid, c.course_id) === -1
+        );
+
+        tabBody = `
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">My Waitlist (${myWaitlist.length})</div>
+                <div class="card-sub">Automatic promotion occurs when a seat opens and limits allow</div>
+              </div>
+            </div>
+            ${
+              myWaitlist.length
+                ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Code</th><th>Course Title</th><th>Position</th><th>Action</th></tr></thead><tbody>${wRows}</tbody></table></div>`
+                : `<div class="empty">No waitlisted courses.</div>`
+            }
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Join Waitlist</div>
+                <div class="card-sub">Join waitlist for courses with prerequisites satisfied</div>
+              </div>
+            </div>
+            ${
+              fullOrJoinable.length
+                ? `
+                  <form onsubmit="event.preventDefault(); if (addToWaitlist('${esc(sid)}', document.getElementById('waitSelect').value)) render();" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                    <div class="form-group" style="flex:1;min-width:240px;margin-bottom:0;">
+                      <label for="waitSelect">Select Course</label>
+                      <select id="waitSelect" class="form-control">
+                        ${fullOrJoinable
+                          .map((c) => {
+                            const seats = getEnrolledCountForCourse(c.course_id);
+                            return `<option value="${c.course_id}">${esc(c.code)} — ${esc(c.name)} (${seats}/${c.capacity} seats)</option>`;
+                          })
+                          .join("")}
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-warning-soft">Join Waitlist</button>
+                  </form>
+                `
+                : `<div class="empty">No eligible courses available to waitlist.</div>`
+            }
+          </div>
+        `;
+      } else if (state.tab === "roster") {
+        const selectedCourse = findCourseById(state.rosterCourseId) || INITIAL_COURSES[0];
+        const courseEnrolled = state.enrollments.filter((e) => e.courseId === selectedCourse.course_id);
+        const courseWaitlist = state.waitlist.filter((w) => w.courseId === selectedCourse.course_id);
+
+        tabBody = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Course Roster</div>
+                <div class="card-sub">Enrolled students and waitlist queue per course</div>
+              </div>
+              <div style="min-width:260px;">
+                <select class="form-control" onchange="state.rosterCourseId = Number(this.value); render();">
+                  ${INITIAL_COURSES.map(
+                    (c) => `<option value="${c.course_id}" ${c.course_id === selectedCourse.course_id ? "selected" : ""}>${esc(c.code)} — ${esc(c.name)}</option>`
+                  ).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div>
+                <strong>Enrolled (${courseEnrolled.length}/${selectedCourse.capacity})</strong>
+                ${
+                  courseEnrolled.length
+                    ? `<ul class="roster-list">${courseEnrolled
+                        .map((e) => {
+                          const st = findStudent(e.studentId);
+                          return `<li class="roster-item"><span><strong>${esc(e.studentId)}</strong> — ${esc(st ? st.name : "Unknown")}</span><span class="pill pill-enrolled">Enrolled</span></li>`;
+                        })
+                        .join("")}</ul>`
+                    : `<div class="empty">No students enrolled.</div>`
+                }
+              </div>
+
+              <div>
+                <strong>Waitlist (${courseWaitlist.length})</strong>
+                ${
+                  courseWaitlist.length
+                    ? `<ul class="roster-list">${courseWaitlist
+                        .map((w, idx) => {
+                          const st = findStudent(w.studentId);
+                          return `<li class="roster-item"><span><strong>#${idx + 1}</strong> ${esc(w.studentId)} — ${esc(st ? st.name : "Unknown")}</span><span class="pill pill-waitlist">Waitlisted</span></li>`;
+                        })
+                        .join("")}</ul>`
+                    : `<div class="empty">(Empty)</div>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header" style="margin-bottom:14px;">
+            <div>
+              <div class="card-title">Student Profile</div>
+              <div class="card-sub">Active session for ${esc(student.name)}</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="goHome()">← Main Menu</button>
+          </div>
+          <div class="profile-grid">
+            <div class="profile-box"><span>Student ID</span><strong>${esc(student.id)}</strong></div>
+            <div class="profile-box"><span>Full Name</span><strong>${esc(student.name)}</strong></div>
+            <div class="profile-box"><span>Email</span><strong>${esc(student.email)}</strong></div>
+            <div class="profile-box"><span>Completed Courses</span><strong>${myCompleted.length}</strong></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Credits Taken</div>
+            <div class="stat-value">${credits.toFixed(1)} / ${MAX_CREDIT.toFixed(1)}</div>
+            <div class="stat-note">${Math.max(0, MAX_CREDIT - credits).toFixed(1)} credits remaining</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${creditPct}%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Enrolled Courses</div>
+            <div class="stat-value">${enrolledList.length} / ${MAX_ENROLL}</div>
+            <div class="stat-note">Active course registrations</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Waitlisted Courses</div>
+            <div class="stat-value">${myWaitlist.length}</div>
+            <div class="stat-note">In queue for open seats</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn ${state.tab === "registration" ? "active" : ""}" onclick="state.tab='registration'; render();">Course Registration</button>
+          <button class="tab-btn ${state.tab === "completed" ? "active" : ""}" onclick="state.tab='completed'; render();">Completed Courses (${myCompleted.length})</button>
+          <button class="tab-btn ${state.tab === "waitlist" ? "active" : ""}" onclick="state.tab='waitlist'; render();">Waitlist (${myWaitlist.length})</button>
+          <button class="tab-btn ${state.tab === "roster" ? "active" : ""}" onclick="state.tab='roster'; render();">Roster</button>
+        </div>
+
+        ${tabBody}
+      `;
+    }
+
+    function render() {
+      renderNavbar();
+      const app = document.getElementById("app");
+      if (state.view === "auth") {
+        app.innerHTML = renderAuth();
+      } else if (state.view === "catalogue") {
+        app.innerHTML = renderCatalogue();
+      } else if (state.view === "dashboard" && state.currentStudentId) {
+        app.innerHTML = renderDashboard();
+      } else {
+        app.innerHTML = renderHome();
+      }
+    }
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
